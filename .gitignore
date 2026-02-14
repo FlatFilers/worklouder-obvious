@@ -1,0 +1,15 @@
+# Config with personal IPs
+hammerspoon/config.lua
+
+# Build artifacts
+.build/
+hammerspoon/bin/
+
+# macOS
+.DS_Store
+
+# Editor
+*.swp
+*.swo
+.idea/
+.vscode/

@@ -1,0 +1,39 @@
+-- Bangarang Configuration
+-- Copy this file to config.lua and edit to match your setup
+
+return {
+    elgato = {
+        -- Find your Elgato Key Light IP:
+        -- dns-sd -B _elg._tcp
+        -- dns-sd -G v4 elgato-key-light-XXXX.local
+        ip = "YOUR_ELGATO_IP_HERE",
+
+        -- Brightness change per dial tick (1-20 recommended)
+        step = 5,
+
+        -- Brightness limits (Elgato supports 3-100)
+        min = 3,
+        max = 100,
+    },
+
+    insta360 = {
+        -- Path to uvc-util binary (built from scripts/build-uvc-util.sh)
+        uvcUtil = os.getenv("HOME") .. "/.hammerspoon/bin/uvc-util",
+
+        -- Device index from: uvc-util --list-devices
+        -- Usually 0 or 1 depending on connected cameras
+        deviceIndex = 1,
+
+        -- Continuous movement speed (arc-seconds per tick)
+        -- 3600 = 1 degree, so 1800 = 0.5 degrees per tick
+        moveSpeed = 1800,
+
+        -- Movement update interval (seconds)
+        -- Lower = smoother but more CPU, 0.05 = 20fps
+        moveInterval = 0.05,
+
+        -- Single-tap step size (for test key)
+        panStep = 3600,
+        tiltStep = 3600,
+    },
+}

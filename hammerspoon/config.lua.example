@@ -2,6 +2,12 @@
 -- Copy this file to config.lua and edit to match your setup
 
 return {
+    -- Enable/disable modules (set to true if you have the hardware)
+    elgato_enabled = false,
+    insta360_enabled = false,
+    obvious_enabled = true,
+    zoom_enabled = false,
+
     elgato = {
         -- Find your Elgato Key Light IP:
         -- dns-sd -B _elg._tcp

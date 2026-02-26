@@ -1,12 +1,15 @@
 # WorkLouder Creator Micro 2 + Obvious
 
-Hammerspoon configuration for using the [WorkLouder Creator Micro 2](https://worklouder.cc/creator-micro/) macro keyboard with [Obvious](https://obvious.so) and studio equipment.
+Hammerspoon configuration for using the [WorkLouder Creator Micro 2](https://worklouder.cc/creator-micro/) macro keyboard with [Obvious](https://obvious.so), [Zoom](https://zoom.us), and studio equipment.
 
 ## What This Does
 
-- **Dial (top-left)**: Control Elgato Key Light brightness with smooth easing
-- **Joystick (top-right)**: Pan/tilt Insta360 Link camera continuously while held
-- **Keys**: Obvious app shortcuts for power-user workflows
+Each module is independently toggled via `config.lua` — enable only what you use:
+
+- **Obvious**: Shortcuts for the Obvious productivity app
+- **Zoom**: Meeting controls (mute, video, screen share, etc.)
+- **Elgato**: Key Light brightness & color temperature with smooth easing
+- **Insta360**: Pan/tilt Insta360 Link camera continuously via joystick
 
 ## Hardware
 
@@ -39,28 +42,40 @@ mv ~/.hammerspoon ~/.hammerspoon.backup
 ln -s $(pwd)/hammerspoon ~/.hammerspoon
 ```
 
-### 4. Configure Your Devices
+### 4. Configure Your Setup
 
 ```bash
 cd ~/.hammerspoon
 cp config.lua.example config.lua
 ```
 
-Edit `config.lua` with your settings:
+Edit `config.lua` to enable the modules you need:
 
-**Find your Elgato Key Light IP:**
+```lua
+return {
+    elgato_enabled = false,     -- Set true if you have an Elgato Key Light
+    insta360_enabled = false,   -- Set true if you have an Insta360 Link
+    obvious_enabled = true,     -- Obvious app shortcuts
+    zoom_enabled = false,       -- Zoom meeting controls
+
+    elgato = { ... },
+    insta360 = { ... },
+}
+```
+
+**Find your Elgato Key Light IP (if using Elgato):**
 ```bash
 dns-sd -B _elg._tcp
 # Then resolve the hostname:
 dns-sd -G v4 elgato-key-light-XXXX.local
 ```
 
-**Find your Insta360 device index:**
+**Find your Insta360 device index (if using Insta360):**
 ```bash
 ~/.hammerspoon/bin/uvc-util --list-devices
 ```
 
-### 5. Build uvc-util (for Insta360)
+### 5. Build uvc-util (for Insta360 only)
 
 ```bash
 ./scripts/build-uvc-util.sh
@@ -72,7 +87,7 @@ This requires Xcode Command Line Tools. The binary will be placed in `bin/uvc-ut
 
 Download [WorkLouder Input](https://worklouder.cc/input/) and set up your layers:
 
-**Layer 1 - Studio Control:**
+**Layer 1 - Studio Control (Elgato + Insta360):**
 | Key | Mapping |
 |-----|---------|
 | Dial CW | F17 |
@@ -85,20 +100,20 @@ Download [WorkLouder Input](https://worklouder.cc/input/) and set up your layers
 | Joystick Right | Ctrl+Shift+Alt+Right |
 
 **Layer 2 - Obvious:**
-| Key | Mapping | Action |
-|-----|---------|--------|
-| Key 1 | F13 | Search (Cmd+K) |
-| Key 2 | F14 | New Project |
-| Key 3 | F15 | Toggle Sidebar |
-| Key 4 | F16 | Go Back (Esc) |
-| Shift+Key 1 | Shift+F13 | Go Home |
-| Shift+Key 2 | Shift+F14 | Go Projects |
-| Shift+Key 3 | Shift+F15 | Go Tasks |
-| Shift+Key 4 | Shift+F16 | Go Library |
-| Alt+Key 1 | Alt+F13 | New Thread |
-| Alt+Key 2 | Alt+F14 | Toggle Split View |
-| Alt+Key 3 | Alt+F15 | Previous Thread |
-| Alt+Key 4 | Alt+F16 | Next Thread |
+| Key | Mapping |
+|-----|---------|
+| Keys 1-4 | F13-F16 |
+| Shift+Keys 1-4 | Shift+F13-F16 |
+| Ctrl+Keys 1-4 | Ctrl+F13-F16 |
+| Alt+Keys 1-4 | Alt+F13-F16 |
+| Dial CW/CCW | F21/F22 |
+| Joystick | Ctrl+Shift+Cmd+Arrows |
+
+**Layer 3 - Zoom:**
+| Key | Mapping |
+|-----|---------|
+| Keys 1-4 | Cmd+Shift+F13-F16 |
+| Alt+Keys 1-3 | Cmd+Shift+Alt+F13-F15 |
 
 ### 7. Reload Hammerspoon
 
@@ -110,7 +125,7 @@ open -g "hammerspoon://reload"
 
 ## Key Mappings Reference
 
-### Studio Layer (Default)
+### Studio Layer (Elgato + Insta360)
 
 | Input | Action |
 |-------|--------|
@@ -128,36 +143,49 @@ open -g "hammerspoon://reload"
 | F15 | Toggle sidebar | Cmd+B |
 | F16 | Go back | Escape |
 | Shift+F13 | Go Home | Ctrl+1 |
-| Shift+F14 | Go Projects | Ctrl+2 |
+| Shift+F14 | Go Projects | Cmd+P |
 | Shift+F15 | Go Tasks | Ctrl+6 |
-| Shift+F16 | Go Library | Ctrl+7 |
+| Shift+F16 | Go Library | Cmd+L |
 | Ctrl+F13 | Switch workspace | Ctrl+W |
 | Ctrl+F14 | Jump to project | Ctrl+J |
 | Ctrl+F15 | Quick note | Cmd+Opt+N |
-| Ctrl+F16 | Toggle theme | Ctrl+Shift+D |
+| Ctrl+F16 | Toggle assistant | Cmd+Shift+A |
 | Alt+F13 | New thread | Ctrl+T |
-| Alt+F14 | Toggle split view | Ctrl+\ |
+| Alt+F14 | Toggle split view | Ctrl+\\ |
 | Alt+F15 | Previous thread | Ctrl+[ |
 | Alt+F16 | Next thread | Ctrl+] |
+| Dial CW/CCW | Font size up/down | Cmd+Shift+=/- |
+| Joystick | Arrow navigation | Arrow keys |
+
+### Zoom Layer
+
+| Input | Action | Shortcut Sent |
+|-------|--------|---------------|
+| Cmd+Shift+F13 | Mute/unmute | Cmd+Shift+A |
+| Cmd+Shift+F14 | Push to talk | Space |
+| Cmd+Shift+F15 | Toggle video | Cmd+Shift+V |
+| Cmd+Shift+F16 | Toggle chat | Cmd+Shift+H |
+| Cmd+Shift+Alt+F13 | Share screen | Cmd+Shift+S |
+| Cmd+Shift+Alt+F14 | Pause share | Cmd+Shift+T |
+| Cmd+Shift+Alt+F15 | End meeting | Cmd+Q |
+
+The `zoom.lua` module includes 40+ additional Zoom shortcuts that can be bound to keys. See the module source for the full list.
 
 ## Customization
 
 ### Adding New Shortcuts
 
-Edit `hammerspoon/obvious.lua` to add new shortcut functions:
+Each module (`obvious.lua`, `zoom.lua`, `elgato.lua`, `insta360.lua`) exports functions you can bind to any key in `init.lua`:
 
 ```lua
-function M.myNewShortcut()
-    sendKey({"cmd", "shift"}, "x")
-    hs.printf("[Obvious] My new shortcut")
-end
+hs.hotkey.bind({}, "F13", obvious.myAction)
 ```
 
-Then bind it in `hammerspoon/init.lua`:
+### Adding a New Module
 
-```lua
-hs.hotkey.bind({}, "F13", obvious.myNewShortcut)
-```
+1. Create `hammerspoon/mymodule.lua` following the existing pattern
+2. Add `mymodule_enabled = false` to `config.lua.example`
+3. Add the conditional load/init/bindings to `init.lua`
 
 ### Adjusting Light Animation
 
@@ -182,6 +210,19 @@ Adjust `insta360.moveSpeed` and `insta360.moveInterval` in `config.lua` for diff
 1. Run `uvc-util --list-devices` to find the correct device index
 2. Ensure no other app (Zoom, etc.) is using the camera
 3. Try different `deviceIndex` values in `config.lua`
+
+### Module not loading
+
+Check the Hammerspoon console for the startup log:
+```
+=== Bangarang loaded ===
+  Elgato:   disabled
+  Insta360: disabled
+  Obvious:  enabled
+  Zoom:     disabled
+```
+
+Ensure the corresponding `_enabled` flag is set to `true` in your `config.lua`.
 
 ### Hammerspoon permissions
 
